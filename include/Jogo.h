@@ -26,13 +26,17 @@ private:
         }
     }
 
+    void somarPonto() {
+        placar.adicionarPontos();
+    }
+
     void atualizar(const cv::Mat& quadro) {
         detector.detectar(quadro);
 
         cv::Rect areaRosto = detector.temRosto() ? detector.getRosto() : cv::Rect();
 
         if (detector.temRosto() && gerenciadorComidas.verificarColisao(areaRosto)) {
-            placar.adicionarPontos();
+            somarPonto();
         }
 
         gerenciadorComidas.atualizar(quadro.cols, quadro.rows, areaRosto);
