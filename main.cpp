@@ -3,7 +3,7 @@
 #include "include/Camera.h"
 #include "include/DetectorFace.h"
 #include "include/Configuracao.h"
-#include "include/Comida.h"
+#include "include/GerenciadorComidas.h"
 
 using namespace std;
 
@@ -20,8 +20,7 @@ int main() {
         return -1;
     }
 
-    Comida comida(config.larguraComida, config.alturaComida, cv::Scalar(0, 0, 255));
-    comida.setPosicao(200, 150);
+    GerenciadorComidas gerenciador(config.larguraComida, config.alturaComida);
 
     cv::Mat quadro;
     while (true) {
@@ -33,16 +32,21 @@ int main() {
         camera.espelhar(quadro);
         detector.detectar(quadro);
 
+        gerenciador.atualizar(quadro.cols, quadro.rows);
+
         if (detector.temRosto()) {
             cv::rectangle(quadro, detector.getRosto(), cv::Scalar(0, 255, 0), 2);
         }
 
-        comida.desenhar(quadro);
+        gerenciador.desenhar(quadro);
 
         cv::imshow("Jogo da Serpente", quadro);
 
-        if (cv::waitKey(1) == 27) {
+        int tecla = cv::waitKey(1);
+        if (tecla == 27) {
             break;
+        } else if (tecla == 32) {
+            gerenciador.consumirComida();
         }
     }
 
