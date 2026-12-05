@@ -2,19 +2,26 @@
 #include <iostream>
 #include "include/Camera.h"
 #include "include/DetectorFace.h"
+#include "include/Configuracao.h"
+#include "include/Comida.h"
 
 using namespace std;
 
 int main() {
+    Configuracao config;
+
     Camera camera(0);
     if (!camera.abrir()) {
         return -1;
     }
 
     DetectorFace detector(0.5);
-    if (!detector.carregarModelo("dados/haarcascade_frontalface_default.xml")) {
+    if (!detector.carregarModelo(config.caminhoModeloFace)) {
         return -1;
     }
+
+    Comida comida(config.larguraComida, config.alturaComida, cv::Scalar(0, 0, 255));
+    comida.setPosicao(200, 150);
 
     cv::Mat quadro;
     while (true) {
@@ -29,6 +36,8 @@ int main() {
         if (detector.temRosto()) {
             cv::rectangle(quadro, detector.getRosto(), cv::Scalar(0, 255, 0), 2);
         }
+
+        comida.desenhar(quadro);
 
         cv::imshow("Jogo da Serpente", quadro);
 
