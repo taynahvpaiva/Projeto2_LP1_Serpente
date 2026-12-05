@@ -4,6 +4,7 @@
 #include "include/DetectorFace.h"
 #include "include/Configuracao.h"
 #include "include/GerenciadorComidas.h"
+#include "include/Placar.h"
 
 using namespace std;
 
@@ -21,6 +22,7 @@ int main() {
     }
 
     GerenciadorComidas gerenciador(config.larguraComida, config.alturaComida);
+    Placar placar(10);
 
     cv::Mat quadro;
     while (true) {
@@ -33,21 +35,24 @@ int main() {
         detector.detectar(quadro);
 
         cv::Rect areaRosto = detector.temRosto() ? detector.getRosto() : cv::Rect();
+
+        if (detector.temRosto() && gerenciador.verificarColisao(areaRosto)) {
+            placar.adicionarPontos();
+        }
+
         gerenciador.atualizar(quadro.cols, quadro.rows, areaRosto);
 
         if (detector.temRosto()) {
-            cv::rectangle(quadro, detector.getRosto(), cv::Scalar(0, 255, 0), 2);
+            cv::rectangle(quadro, areaRosto, cv::Scalar(0, 255, 0), 2);
         }
 
         gerenciador.desenhar(quadro);
+        placar.desenhar(quadro);
 
         cv::imshow("Jogo da Serpente", quadro);
 
-        int tecla = cv::waitKey(1);
-        if (tecla == 27) {
+        if (cv::waitKey(1) == 27) {
             break;
-        } else if (tecla == 32) {
-            gerenciador.consumirComida();
         }
     }
 

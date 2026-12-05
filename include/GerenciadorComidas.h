@@ -100,6 +100,19 @@ public:
         }
     }
 
+    bool verificarColisao(const cv::Rect& areaRosto) {
+        if (!comidaAtiva || areaRosto.area() <= 0) {
+            return false;
+        }
+
+        if ((comidaAtual.getArea() & areaRosto).area() > 0) {
+            consumirComida();
+            return true;
+        }
+
+        return false;
+    }
+
     void desenhar(cv::Mat& quadro) {
         if (comidaAtiva) {
             comidaAtual.desenhar(quadro);
