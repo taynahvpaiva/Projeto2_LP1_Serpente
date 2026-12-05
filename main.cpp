@@ -32,7 +32,8 @@ int main() {
         camera.espelhar(quadro);
         detector.detectar(quadro);
 
-        gerenciador.atualizar(quadro.cols, quadro.rows);
+        cv::Rect areaRosto = detector.temRosto() ? detector.getRosto() : cv::Rect();
+        gerenciador.atualizar(quadro.cols, quadro.rows, areaRosto);
 
         if (detector.temRosto()) {
             cv::rectangle(quadro, detector.getRosto(), cv::Scalar(0, 255, 0), 2);

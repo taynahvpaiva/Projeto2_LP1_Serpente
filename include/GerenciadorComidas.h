@@ -27,14 +27,29 @@ private:
     bool comidaAtiva;
     int larguraComida;
     int alturaComida;
+    int margemSegurancaRosto;
+
+    bool colideComRosto(const cv::Rect& areaComida, const cv::Rect& areaRosto) const {
+        if (areaRosto.area() <= 0) {
+            return false;
+        }
+        cv::Rect areaProtegida(
+            areaRosto.x - margemSegurancaRosto,
+            areaRosto.y - margemSegurancaRosto,
+            areaRosto.width + 2 * margemSegurancaRosto,
+            areaRosto.height + 2 * margemSegurancaRosto
+        );
+        return (areaComida & areaProtegida).area() > 0;
+    }
 
 public:
-    GerenciadorComidas(int largura = 80, int altura = 80)
+    GerenciadorComidas(int largura = 80, int altura = 80, int margemRosto = 20)
         : comidaAtual(largura, altura),
           geradorAleatorio(static_cast<unsigned int>(time(nullptr))),
           comidaAtiva(false),
           larguraComida(largura),
-          alturaComida(altura) {
+          alturaComida(altura),
+          margemSegurancaRosto(margemRosto) {
         coresProvisorias = {
             cv::Scalar(0, 0, 255),
             cv::Scalar(0, 215, 255),
@@ -47,12 +62,23 @@ public:
         caminhosImagens.push_back(caminho);
     }
 
-    void gerarNovaComida(int larguraTela, int alturaTela) {
+    void gerarNovaComida(int larguraTela, int alturaTela, const cv::Rect& areaRosto = cv::Rect()) {
         int maxX = max(0, larguraTela - larguraComida);
         int maxY = max(0, alturaTela - alturaComida);
 
-        int posX = sortearNoIntervalo<int>(0, maxX, geradorAleatorio);
-        int posY = sortearNoIntervalo<int>(0, maxY, geradorAleatorio);
+        int posX = 0;
+        int posY = 0;
+        int maxTentativas = 50;
+
+        for (int tentativa = 0; tentativa < maxTentativas; tentativa++) {
+            posX = sortearNoIntervalo<int>(0, maxX, geradorAleatorio);
+            posY = sortearNoIntervalo<int>(0, maxY, geradorAleatorio);
+
+            cv::Rect candidata(posX, posY, larguraComida, alturaComida);
+            if (!colideComRosto(candidata, areaRosto)) {
+                break;
+            }
+        }
 
         comidaAtual = Comida(larguraComida, alturaComida);
         comidaAtual.setPosicao(posX, posY);
@@ -68,9 +94,9 @@ public:
         comidaAtiva = true;
     }
 
-    void atualizar(int larguraTela, int alturaTela) {
+    void atualizar(int larguraTela, int alturaTela, const cv::Rect& areaRosto = cv::Rect()) {
         if (!comidaAtiva) {
-            gerarNovaComida(larguraTela, alturaTela);
+            gerarNovaComida(larguraTela, alturaTela, areaRosto);
         }
     }
 
