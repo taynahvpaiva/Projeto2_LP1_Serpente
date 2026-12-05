@@ -12,7 +12,7 @@ private:
     int pontosPorComida;
 
 public:
-    Placar(int pontosPorItem = 10, int posX = 20, int posY = 45)
+    Placar(int pontosPorItem = 1, int posX = 20, int posY = 45)
         : pontuacao(0), pontosPorComida(pontosPorItem) {
         area.x = posX;
         area.y = posY;
