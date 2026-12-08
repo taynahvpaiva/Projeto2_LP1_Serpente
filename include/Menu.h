@@ -109,7 +109,10 @@ private:
 public:
     Menu(int indice = 0)
         : indiceCamera(indice), ativo(false), recorde(config.arquivoRecorde),
-          somComer(config.arquivoSomComer) {}
+          somComer(config.arquivoSomComer) {
+        // Semente do sorteio, definida uma vez: muda a cada execucao
+        theRNG().state = getTickCount();
+    }
 
     // Repete o menu ate o usuario escolher Sair
     void executar() {
