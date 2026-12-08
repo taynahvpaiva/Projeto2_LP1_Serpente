@@ -69,7 +69,10 @@ private:
             somarPonto();
         }
 
-        gerenciadorComidas.atualizar(quadro.cols, quadro.rows, areaRosto);
+        // Sem rosto nao da para conferir a posicao: a nova comida espera a deteccao
+        if (detector.temRosto()) {
+            gerenciadorComidas.atualizar(quadro.cols, quadro.rows, areaRosto);
+        }
     }
 
     // Escreve um texto branco com sombra preta
