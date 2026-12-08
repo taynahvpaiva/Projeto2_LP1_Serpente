@@ -9,6 +9,7 @@
 #include "Placar.h"
 #include "Cronometro.h"
 #include "GerenciadorRecorde.h"
+#include "Som.h"
 
 using namespace std;
 
@@ -22,6 +23,7 @@ private:
     Cronometro cronometro;
     // Referencia: o recorde pertence ao Menu e continua entre as partidas
     GerenciadorRecorde& recorde;
+    Som& somComer;
     bool executando;
 
     void processarEntrada() {
@@ -43,6 +45,7 @@ private:
     void somarPonto() {
         placar.adicionarPontos();
         recorde.verificar(placar.getPontuacao());
+        somComer.tocar();
     }
 
     void atualizar(const cv::Mat& quadro) {
@@ -112,13 +115,14 @@ private:
     }
 
 public:
-    Jogo(GerenciadorRecorde& gerenciadorRecorde, int indiceCamera = 0)
+    Jogo(GerenciadorRecorde& gerenciadorRecorde, Som& som, int indiceCamera = 0)
         : camera(indiceCamera),
           detector(0.5),
           gerenciadorComidas(config.larguraComida, config.alturaComida),
           placar(1),
           cronometro(config.duracaoPartidaSegundos),
           recorde(gerenciadorRecorde),
+          somComer(som),
           executando(false) {
         // Cada Jogo e uma partida: comeca sem o aviso de novo recorde
         recorde.resetarAviso();

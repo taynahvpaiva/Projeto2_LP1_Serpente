@@ -5,6 +5,17 @@
 #include <string>
 #include "Jogo.h"
 
+// Escolhe, na compilacao, a classe de som do sistema
+#ifdef _WIN32
+#include "SomWindows.h"
+typedef SomWindows SomSistema;
+#elif defined(__APPLE__)
+#include "SomMac.h"
+typedef SomMac SomSistema;
+#else
+#error "Som implementado apenas para Windows e macOS"
+#endif
+
 using namespace std;
 
 class Menu {
@@ -13,6 +24,7 @@ private:
     bool ativo;
     Configuracao config;
     GerenciadorRecorde recorde;
+    SomSistema somComer;
 
     // Mostra as opcoes no terminal
     void exibir() const {
@@ -56,7 +68,7 @@ private:
         cout << "\nIniciando partida. Na janela do jogo, aperte ESC para sair antes do fim." << endl;
 
         // Um Jogo novo a cada partida: placar, comidas e deteccao comecam zerados
-        Jogo jogo(recorde, indiceCamera);
+        Jogo jogo(recorde, somComer, indiceCamera);
         jogo.executar();
 
         // Da ao OpenCV a chance de fechar a janela antes de o menu esperar a entrada
@@ -93,7 +105,8 @@ private:
 
 public:
     Menu(int indice = 0)
-        : indiceCamera(indice), ativo(false), recorde(config.arquivoRecorde) {}
+        : indiceCamera(indice), ativo(false), recorde(config.arquivoRecorde),
+          somComer(config.arquivoSomComer) {}
 
     // Repete o menu ate o usuario escolher Sair
     void executar() {
