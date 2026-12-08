@@ -26,6 +26,15 @@ private:
         }
     }
 
+    // Registra as fotos que substituem os circulos provisorios
+    void carregarComidas() {
+        gerenciadorComidas.adicionarComida("imagens/maca.png");
+        gerenciadorComidas.adicionarComida("imagens/banana.png");
+        gerenciadorComidas.adicionarComida("imagens/morango.png");
+        gerenciadorComidas.adicionarComida("imagens/hamburguer.png");
+        gerenciadorComidas.adicionarComida("imagens/pizza.png");
+    }
+
     void somarPonto() {
         placar.adicionarPontos();
     }
@@ -71,6 +80,7 @@ public:
             return false;
         }
 
+        carregarComidas();
         return true;
     }
 

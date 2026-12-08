@@ -38,6 +38,15 @@ private:
         }
     }
 
+    // Regiao do nariz: 30% do rosto, no meio da largura e a 60% da altura
+    cv::Rect calcularAreaNariz(const cv::Rect& rosto) const {
+        int largura = rosto.width * 30 / 100;
+        int altura = rosto.height * 30 / 100;
+        int x = rosto.x + rosto.width / 2 - largura / 2;
+        int y = rosto.y + rosto.height * 60 / 100 - altura / 2;
+        return cv::Rect(x, y, largura, altura);
+    }
+
 public:
     GerenciadorComidas(int largura = 80, int altura = 80, int margemTopo = 60)
         : comidaAtual(largura, altura),
@@ -72,9 +81,18 @@ public:
             return;
         }
 
-        int maxX = max(1, larguraTela - larguraComida);
-        int minY = min(margemTopoPlacar, max(0, alturaTela - alturaComida));
-        int maxY = max(minY + 1, alturaTela - alturaComida);
+        // O nariz nao chega nas bordas, pois o rosto inteiro precisa caber no video.
+        // Sem rosto detectado, estima um rosto com 1/3 da altura da tela
+        int larguraRosto = areaRosto.area() > 0 ? areaRosto.width : alturaTela / 3;
+        int alturaRosto = areaRosto.area() > 0 ? areaRosto.height : alturaTela / 3;
+        int margemLado = max(0, larguraRosto * 42 / 100 - larguraComida / 2);
+        int margemBaixo = max(0, alturaRosto * 32 / 100 - alturaComida / 2);
+        int margemCima = max(margemTopoPlacar, alturaRosto * 52 / 100 - alturaComida / 2);
+
+        int minX = min(margemLado, max(0, (larguraTela - larguraComida) / 2));
+        int maxX = max(minX + 1, larguraTela - larguraComida - minX);
+        int minY = min(margemCima, max(0, alturaTela - alturaComida));
+        int maxY = max(minY + 1, alturaTela - alturaComida - margemBaixo);
 
         int maxTentativas = 100;
         bool posicaoValida = false;
@@ -82,7 +100,7 @@ public:
         int posY = minY;
 
         for (int tentativa = 0; tentativa < maxTentativas; tentativa++) {
-            posX = cv::theRNG().uniform(0, maxX);
+            posX = cv::theRNG().uniform(minX, maxX);
             posY = cv::theRNG().uniform(minY, maxY);
 
             cv::Rect candidata(posX, posY, larguraComida, alturaComida);
@@ -129,7 +147,8 @@ public:
             areaComida.y + areaComida.height / 2
         );
 
-        if (areaRosto.contains(centroComida)) {
+        // So conta quando o centro da comida chega na regiao do nariz
+        if (calcularAreaNariz(areaRosto).contains(centroComida)) {
             consumirComida();
             return true;
         }
