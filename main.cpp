@@ -1,7 +1,7 @@
-#include "include/Jogo.h"
+#include "include/Menu.h"
 
 int main() {
-    Jogo jogo(0);
-    jogo.executar();
+    Menu menu(0);
+    menu.executar();
     return 0;
 }
