@@ -4,13 +4,153 @@
 classDiagram
     direction TB
 
+    class Menu {
+        -int indiceCamera
+        -bool ativo
+        -Configuracao config
+        -GerenciadorRecorde recorde
+        -SomSistema somComer
+        +Menu(int indice = 0)
+        +void executar()
+        -void exibir() const
+        -string removerEspacos(const string& texto) const
+        -int converterOpcao(const string& texto) const
+        -int lerOpcao() const
+        -void iniciarJogo()
+        -void mostrarRecorde() const
+        -void sair()
+        -void executarOpcao(int opcao)
+    }
+
+    class Jogo {
+        -Configuracao config
+        -Camera camera
+        -DetectorFace detector
+        -GerenciadorComidas gerenciadorComidas
+        -Placar placar
+        -Cronometro cronometro
+        -GerenciadorRecorde& recorde
+        -Som& somComer
+        -bool executando
+        +Jogo(GerenciadorRecorde& gerenciadorRecorde, Som& som, int indiceCamera = 0)
+        +int getPontuacao() const
+        +bool inicializar()
+        +void executar()
+        +void encerrar()
+        -bool janelaFechada() const
+        -void processarEntrada()
+        -void carregarComidas()
+        -void somarPonto()
+        -void atualizar(const cv::Mat& quadro)
+        -void escrever(cv::Mat& quadro, const string& texto, cv::Point posicao) const
+        -void mostrarResultado(cv::Mat& quadro) const
+        -void desenharElementos(cv::Mat& quadro)
+        -void renderizar(cv::Mat& quadro)
+    }
+
     class Configuracao {
         <<struct>>
-        +int larguraComida
-        +int alturaComida
-        +int duracaoPartidaSegundos
-        +string caminhoModeloFace
-        +string arquivoRecorde
+        +int larguraComida = 80
+        +int alturaComida = 80
+        +int duracaoPartidaSegundos = 60
+        +string caminhoModeloFace = "recursos/modelos/haarcascade_frontalface_default.xml"
+        +string arquivoRecorde = "dados/recorde.txt"
+        +string arquivoSomComer = "recursos/sons/comer.wav"
+        +Configuracao()
+    }
+
+    class Camera {
+        -cv::VideoCapture captura
+        -int indiceCamera
+        +Camera(int indice = 0)
+        +~Camera()
+        +bool abrir()
+        +bool capturarQuadro(cv::Mat& quadro)
+        +void espelhar(cv::Mat& quadro)
+        +void fechar()
+    }
+
+    class DetectorFace {
+        -cv::CascadeClassifier classificador
+        -list~cv::Rect~ historicoRostos
+        -cv::Rect rostoAtual
+        -bool rostoDetectado
+        -int quadrosSemRosto
+        -int contadorQuadros
+        -double fatorReducao
+        -size_t tamanhoHistorico
+        +DetectorFace(double reducao = 0.5, size_t maxHistorico = 5)
+        +bool carregarModelo(const string& caminhoXml)
+        +void detectar(const cv::Mat& quadro)
+        +bool temRosto() const
+        +cv::Rect getRosto() const
+        -cv::Mat prepararImagem(const cv::Mat& quadro)
+        -cv::Rect escolherMaiorRosto(const vector~cv::Rect~& rostos, int offsetX = 0, int offsetY = 0)
+        -cv::Rect calcularMediaHistorico() const
+        -cv::Rect calcularJanelaBusca(const cv::Size& tamanhoTela) const
+        -vector~cv::Rect~ classificar(const cv::Mat& imagem)
+        -vector~cv::Rect~ procurarRostos(const cv::Mat& quadro, cv::Point& canto)
+        -void registrarRosto(const cv::Rect& rosto)
+        -void registrarFalha()
+    }
+
+    class GerenciadorComidas {
+        -vector~Comida~ comidasDisponiveis
+        -Comida comidaAtual
+        -int indiceAtual
+        -int ultimoIndice
+        -bool comidaAtiva
+        -int larguraComida
+        -int alturaComida
+        -int margemTopoPlacar
+        -bool usandoCirculos
+        +GerenciadorComidas(int largura = 80, int altura = 80, int margemTopo = 60)
+        +void adicionarComida(const string& caminhoImagem)
+        +bool estaSobreRosto(const cv::Rect& areaComida, const cv::Rect& areaRosto) const
+        +void gerarNovaComida(int larguraTela, int alturaTela, const cv::Rect& areaRosto = cv::Rect())
+        +void atualizar(int larguraTela, int alturaTela, const cv::Rect& areaRosto = cv::Rect())
+        +bool verificarColisao(const cv::Rect& areaRosto)
+        +void desenhar(cv::Mat& quadro)
+        +void consumirComida()
+        +ElementoTela* getElementoComida()
+        +bool temComidaAtiva() const
+        +cv::Rect getAreaComida() const
+        -void inicializarComidasPadrao()
+        -cv::Rect calcularAreaNariz(const cv::Rect& rosto) const
+        -cv::Rect calcularLimites(int larguraTela, int alturaTela, const cv::Rect& areaRosto) const
+        -bool sortearPosicao(const cv::Rect& limites, const cv::Rect& areaRosto, cv::Point& posicao) const
+        -int sortearImagem() const
+    }
+
+    class sortearDoVetor {
+        <<function template>>
+        +T sortearDoVetor(const vector~T~& itens)
+    }
+
+    class Cronometro {
+        -int duracao
+        -int64 inicio
+        -bool contando
+        +Cronometro(int segundos = 60)
+        +void iniciar()
+        +bool iniciado() const
+        +int segundosRestantes() const
+        +bool acabou() const
+        -double segundosPassados() const
+    }
+
+    class GerenciadorRecorde {
+        -string caminhoArquivo
+        -int recorde
+        -int recordeAnterior
+        -bool novoRecorde
+        +GerenciadorRecorde(const string& caminho)
+        +void resetarAviso()
+        +void carregar()
+        +bool salvar() const
+        +void verificar(int pontos)
+        +int getRecorde() const
+        +bool isNovoRecorde() const
     }
 
     class ElementoTela {
@@ -26,131 +166,57 @@ classDiagram
     class Comida {
         -cv::Mat imagem
         -cv::Scalar corProvisoria
-        +Comida()
-        +bool carregarImagem(string caminho)
+        +Comida(int largura = 80, int altura = 80, cv::Scalar cor = cv::Scalar(0, 0, 255))
+        +bool carregarImagem(const string& caminho)
         +void redimensionar(int largura, int altura)
         +void setCorProvisoria(cv::Scalar cor)
         +void desenhar(cv::Mat& quadro) override
+        -void misturarPixel(const cv::Vec4b& comida, cv::Vec3b& video) const
+        -void desenharImagem(cv::Mat& quadro) const
+        -void desenharCirculo(cv::Mat& quadro) const
     }
 
     class Placar {
-        -int pontos
+        -int pontuacao
+        -int pontosPorComida
         -int recorde
         -int segundosRestantes
         -bool novoRecorde
-        +Placar()
-        +void atualizar(int pontos, int recorde, int tempo, bool novoRecorde)
+        +Placar(int pontosPorItem = 1, int posX = 15, int posY = 25)
+        +void adicionarPontos()
+        +void adicionarPontos(int valor)
+        +void reiniciar()
+        +int getPontuacao() const
+        +void atualizar(int recordeAtual, int segundos, bool bateuRecorde)
         +void desenhar(cv::Mat& quadro) override
+        -int larguraTexto(const string& texto) const
+        -void escrever(cv::Mat& quadro, const string& texto, int x, int y, cv::Scalar cor) const
+        -void desenharInformacoes(cv::Mat& quadro) const
+        -void desenharAviso(cv::Mat& quadro) const
     }
 
     class Som {
         <<abstract>>
         #string caminhoArquivo
-        +Som(string caminho)
+        +Som(const string& caminho)
         +virtual ~Som()
         +virtual void tocar()*
     }
 
+    class SomSistema {
+        <<typedef>>
+    }
+
     class SomWindows {
-        +SomWindows(string caminho)
+        +SomWindows(const string& caminho)
         +void tocar() override
+        -void reproduzir(string caminho)$
     }
 
     class SomMac {
-        +SomMac(string caminho)
+        +SomMac(const string& caminho)
         +void tocar() override
-    }
-
-    class Camera {
-        -cv::VideoCapture captura
-        -int indiceCamera
-        +Camera(int indice = 0)
-        +~Camera()
-        +bool abrir()
-        +bool capturarQuadro(cv::Mat& quadro)
-        +void espelhar(cv::Mat& quadro)
-        +void fechar()
-    }
-
-    class DetectorFace {
-        -cv::xobjdetect::CascadeClassifier classificador
-        -std::list~cv::Rect~ historicoRostos
-        -cv::Rect rostoAtual
-        -bool rostoDetectado
-        -int quadrosSemRosto
-        -double fatorReducao
-        +DetectorFace()
-        +bool carregarModelo(string caminhoXml)
-        +cv::Mat prepararImagem(const cv::Mat& quadro)
-        +void detectar(const cv::Mat& quadro)
-        +cv::Rect escolherMaiorRosto(const std::vector~cv::Rect~& rostos)
-        +bool temRosto() const
-        +cv::Rect getRosto() const
-    }
-
-    class GerenciadorComidas {
-        -std::vector~Comida~ comidas
-        -int indiceAtual
-        -int indiceAnterior
-        -cv::RNG geradorAleatorio
-        +GerenciadorComidas()
-        +void adicionarComida(const Comida& comida)
-        +void sortearNovaComida(int larguraTela, int alturaTela, cv::Rect rosto)
-        +bool estaSobreRosto(cv::Rect areaComida, cv::Rect rosto) const
-        +Comida* getComidaAtual()
-    }
-
-    class Cronometro {
-        -int64 ticksInicio
-        -int duracaoSegundos
-        +Cronometro(int duracao = 60)
-        +void iniciar()
-        +int segundosRestantes() const
-        +bool acabou() const
-    }
-
-    class GerenciadorRecorde {
-        -string caminhoArquivo
-        -int recordeAtual
-        -bool bateuRecordeNaPartida
-        +GerenciadorRecorde(string caminho)
-        +void carregar()
-        +void verificar(int pontos)
-        +void salvar()
-        +int getRecorde() const
-        +bool isNovoRecorde() const
-        +void resetarAviso()
-    }
-
-    class Jogo {
-        -Configuracao config
-        -Camera camera
-        -DetectorFace detector
-        -GerenciadorComidas gerenciadorComidas
-        -Cronometro cronometro
-        -GerenciadorRecorde* gerenciadorRecorde
-        -Placar placar
-        -Som* somComer
-        -std::vector~ElementoTela*~ elementosTela
-        -int pontuacao
-        +Jogo(Configuracao cfg, GerenciadorRecorde* rec, Som* som)
-        +~Jogo()
-        +void inicializar()
-        +int executarPartida()
-        +bool verificarColisao(cv::Rect rosto, cv::Rect comida) const
-        +void somarPonto()
-    }
-
-    class Menu {
-        -Configuracao config
-        -GerenciadorRecorde gerenciadorRecorde
-        -Som* somComer
-        +Menu()
-        +~Menu()
-        +void exibir()
-        +int lerOpcao()
-        +void iniciarJogo()
-        +void mostrarRecorde()
+        -void reproduzir(string caminho)$
     }
 
     ElementoTela <|-- Comida : herda
@@ -160,17 +226,26 @@ classDiagram
 
     Menu *-- Configuracao : possui
     Menu *-- GerenciadorRecorde : possui
-    Menu o-- Som : gerencia
+    Menu *-- SomSistema : possui
+    SomSistema ..> SomWindows : no Windows
+    SomSistema ..> SomMac : no macOS
+    Menu ..> Jogo : cria a cada partida
 
+    Jogo *-- Configuracao : possui
     Jogo *-- Camera : compoe
     Jogo *-- DetectorFace : compoe
     Jogo *-- GerenciadorComidas : compoe
     Jogo *-- Cronometro : compoe
     Jogo *-- Placar : compoe
-    Jogo o-- ElementoTela : desenha (polimorfismo)
     Jogo o-- GerenciadorRecorde : atualiza
     Jogo o-- Som : toca em thread
-    Jogo ..> Configuracao : usa
+    Jogo ..> ElementoTela : desenha por vector (polimorfismo)
 
     GerenciadorComidas *-- Comida : armazena (vector)
+    GerenciadorComidas ..> sortearDoVetor : usa
+    GerenciadorComidas ..> ElementoTela : entrega a comida atual
 ```
+
+`SomSistema` não é uma classe: é um `typedef` que, na compilação, vira `SomWindows` (Windows) ou `SomMac` (macOS).
+
+No OpenCV, os tipos aparecem com `cv::` para identificar a biblioteca; no código, o `using namespace cv` dispensa o prefixo.
