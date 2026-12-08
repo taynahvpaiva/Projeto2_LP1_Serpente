@@ -27,9 +27,21 @@ private:
     Som& somComer;
     bool executando;
 
+    // Verdadeiro se o usuario fechou a janela pelo botao X
+    bool janelaFechada() const {
+        // No Windows a consulta lanca excecao se a janela ja nao existe;
+        // no macOS ela responde 0
+        try {
+            return getWindowProperty("Jogo da Serpente", WND_PROP_VISIBLE) == 0;
+        } catch (const Exception&) {
+            return true;
+        }
+    }
+
+    // ESC ou o botao X encerram a partida
     void processarEntrada() {
         int tecla = waitKey(1);
-        if (tecla == 27) {
+        if (tecla == 27 || janelaFechada()) {
             executando = false;
         }
     }
