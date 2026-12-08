@@ -24,6 +24,7 @@ private:
     int larguraComida;
     int alturaComida;
     int margemTopoPlacar;
+    bool usandoCirculos;  // ainda so existem os circulos provisorios
 
     void inicializarComidasPadrao() {
         vector<Scalar> cores = {
@@ -56,18 +57,23 @@ public:
           comidaAtiva(false),
           larguraComida(largura),
           alturaComida(altura),
-          margemTopoPlacar(margemTopo) {
+          margemTopoPlacar(margemTopo),
+          usandoCirculos(true) {
         inicializarComidasPadrao();
     }
 
     void adicionarComida(const string& caminhoImagem) {
-        if (indiceAtual == -1 && ultimoIndice == -1 && comidasDisponiveis.size() == 5) {
-            comidasDisponiveis.clear();
-        }
         Comida nova(larguraComida, alturaComida);
-        if (nova.carregarImagem(caminhoImagem)) {
-            comidasDisponiveis.push_back(nova);
+        // Imagem ausente: o erro ja foi avisado e o que existe continua valendo
+        if (!nova.carregarImagem(caminhoImagem)) {
+            return;
         }
+        // A primeira foto valida substitui os circulos, uma unica vez
+        if (usandoCirculos) {
+            comidasDisponiveis.clear();
+            usandoCirculos = false;
+        }
+        comidasDisponiveis.push_back(nova);
     }
 
     bool estaSobreRosto(const Rect& areaComida, const Rect& areaRosto) const {
