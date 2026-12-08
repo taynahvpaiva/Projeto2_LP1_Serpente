@@ -1,13 +1,23 @@
-#include <filesystem>
+#include <fstream>
+#include <string>
+#include <unistd.h>  // chdir: muda a pasta de trabalho
 #include "include/Menu.h"
 
 // Os arquivos do jogo sao procurados a partir da pasta do programa,
 // mesmo que ele seja chamado de outro lugar
-void usarPastaDoPrograma(const char* caminhoPrograma) {
-    filesystem::path pasta = filesystem::path(caminhoPrograma).parent_path();
-    error_code erro;
-    if (filesystem::exists(pasta / "dados", erro)) {
-        filesystem::current_path(pasta, erro);
+void usarPastaDoPrograma(const string& caminhoPrograma) {
+    // A pasta e o texto antes da ultima barra
+    size_t barra = caminhoPrograma.find_last_of("/\\");
+    if (barra == string::npos) {
+        return;
+    }
+    string pasta = caminhoPrograma.substr(0, barra);
+
+    // So muda se os arquivos do jogo estiverem la
+    Configuracao config;
+    ifstream modelo(pasta + "/" + config.caminhoModeloFace);
+    if (modelo && chdir(pasta.c_str()) != 0) {
+        cerr << "Erro: nao foi possivel abrir a pasta " << pasta << endl;
     }
 }
 

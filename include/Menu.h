@@ -91,18 +91,14 @@ private:
 
     // Chama a acao correspondente a opcao escolhida
     void executarOpcao(int opcao) {
-        switch (opcao) {
-            case 1:
-                iniciarJogo();
-                break;
-            case 2:
-                mostrarRecorde();
-                break;
-            case 3:
-                sair();
-                break;
-            default:
-                cout << "\nOpcao invalida. Digite 1, 2 ou 3." << endl;
+        if (opcao == 1) {
+            iniciarJogo();
+        } else if (opcao == 2) {
+            mostrarRecorde();
+        } else if (opcao == 3) {
+            sair();
+        } else {
+            cout << "\nOpcao invalida. Digite 1, 2 ou 3." << endl;
         }
     }
 

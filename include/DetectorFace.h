@@ -35,17 +35,17 @@ private:
 
     Rect escolherMaiorRosto(const vector<Rect>& rostos, int offsetX = 0, int offsetY = 0) {
         Rect maior(0, 0, 0, 0);
-        for (const auto& r : rostos) {
+        for (const Rect& r : rostos) {
             if (r.area() > maior.area()) {
                 maior = r;
             }
         }
         double escalaInversa = 1.0 / fatorReducao;
         return Rect(
-            static_cast<int>(maior.x * escalaInversa) + offsetX,
-            static_cast<int>(maior.y * escalaInversa) + offsetY,
-            static_cast<int>(maior.width * escalaInversa),
-            static_cast<int>(maior.height * escalaInversa)
+            (int)(maior.x * escalaInversa) + offsetX,
+            (int)(maior.y * escalaInversa) + offsetY,
+            (int)(maior.width * escalaInversa),
+            (int)(maior.height * escalaInversa)
         );
     }
 
@@ -59,19 +59,19 @@ private:
         long somaW = 0;
         long somaH = 0;
 
-        for (const auto& r : historicoRostos) {
+        for (const Rect& r : historicoRostos) {
             somaX += r.x;
             somaY += r.y;
             somaW += r.width;
             somaH += r.height;
         }
 
-        int n = static_cast<int>(historicoRostos.size());
+        int n = (int)historicoRostos.size();
         return Rect(
-            static_cast<int>(somaX / n),
-            static_cast<int>(somaY / n),
-            static_cast<int>(somaW / n),
-            static_cast<int>(somaH / n)
+            (int)(somaX / n),
+            (int)(somaY / n),
+            (int)(somaW / n),
+            (int)(somaH / n)
         );
     }
 
@@ -85,6 +85,54 @@ private:
         int y2 = min(tamanhoTela.height, rostoAtual.y + rostoAtual.height + margemY);
 
         return Rect(x1, y1, x2 - x1, y2 - y1);
+    }
+
+    // Roda o classificador em uma imagem: o quadro inteiro ou um recorte
+    vector<Rect> classificar(const Mat& imagem) {
+        vector<Rect> rostos;
+        classificador.detectMultiScale(prepararImagem(imagem), rostos, 1.1, 4, 0, Size(30, 30));
+        return rostos;
+    }
+
+    // Procura perto do ultimo rosto e, se nao achar, no quadro inteiro.
+    // canto recebe a posicao da regiao em que a busca foi feita
+    vector<Rect> procurarRostos(const Mat& quadro, Point& canto) {
+        vector<Rect> rostos;
+
+        // A cada 15 quadros olha a tela toda, para achar um rosto maior
+        if (rostoDetectado && contadorQuadros % 15 != 0) {
+            Rect janela = calcularJanelaBusca(quadro.size());
+            if (janela.width > 60 && janela.height > 60) {
+                rostos = classificar(quadro(janela));
+                canto = Point(janela.x, janela.y);
+            }
+        }
+
+        if (rostos.empty()) {
+            rostos = classificar(quadro);
+            canto = Point(0, 0);
+        }
+        return rostos;
+    }
+
+    // Guarda o rosto no historico e usa a media para suavizar o movimento
+    void registrarRosto(const Rect& rosto) {
+        historicoRostos.push_back(rosto);
+        if (historicoRostos.size() > tamanhoHistorico) {
+            historicoRostos.pop_front();
+        }
+        rostoAtual = calcularMediaHistorico();
+        rostoDetectado = true;
+        quadrosSemRosto = 0;
+    }
+
+    // Tolera ate 5 quadros sem rosto antes de considerar que ele sumiu
+    void registrarFalha() {
+        quadrosSemRosto++;
+        if (quadrosSemRosto > 5) {
+            rostoDetectado = false;
+            historicoRostos.clear();
+        }
     }
 
 public:
@@ -111,45 +159,13 @@ public:
         }
 
         contadorQuadros++;
-        vector<Rect> rostos;
-        int offsetX = 0;
-        int offsetY = 0;
-
-        bool usarJanelaLocal = rostoDetectado && (contadorQuadros % 15 != 0);
-
-        if (usarJanelaLocal) {
-            Rect roi = calcularJanelaBusca(quadro.size());
-            if (roi.width > 60 && roi.height > 60) {
-                Mat recorte = quadro(roi);
-                Mat processada = prepararImagem(recorte);
-                classificador.detectMultiScale(processada, rostos, 1.1, 4, 0, Size(30, 30));
-                offsetX = roi.x;
-                offsetY = roi.y;
-            }
-        }
+        Point canto;
+        vector<Rect> rostos = procurarRostos(quadro, canto);
 
         if (rostos.empty()) {
-            Mat processada = prepararImagem(quadro);
-            classificador.detectMultiScale(processada, rostos, 1.1, 4, 0, Size(30, 30));
-            offsetX = 0;
-            offsetY = 0;
-        }
-
-        if (!rostos.empty()) {
-            Rect detectado = escolherMaiorRosto(rostos, offsetX, offsetY);
-            historicoRostos.push_back(detectado);
-            if (historicoRostos.size() > tamanhoHistorico) {
-                historicoRostos.pop_front();
-            }
-            rostoAtual = calcularMediaHistorico();
-            rostoDetectado = true;
-            quadrosSemRosto = 0;
+            registrarFalha();
         } else {
-            quadrosSemRosto++;
-            if (quadrosSemRosto > 5) {
-                rostoDetectado = false;
-                historicoRostos.clear();
-            }
+            registrarRosto(escolherMaiorRosto(rostos, canto.x, canto.y));
         }
     }
 

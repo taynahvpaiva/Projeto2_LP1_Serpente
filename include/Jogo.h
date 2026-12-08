@@ -75,16 +75,16 @@ private:
             return;
         }
 
-        Rect areaRosto = detector.temRosto() ? detector.getRosto() : Rect();
+        // Sem rosto nao ha ponto, e a nova comida espera a deteccao
+        if (!detector.temRosto()) {
+            return;
+        }
 
-        if (detector.temRosto() && gerenciadorComidas.verificarColisao(areaRosto)) {
+        Rect areaRosto = detector.getRosto();
+        if (gerenciadorComidas.verificarColisao(areaRosto)) {
             somarPonto();
         }
-
-        // Sem rosto nao da para conferir a posicao: a nova comida espera a deteccao
-        if (detector.temRosto()) {
-            gerenciadorComidas.atualizar(quadro.cols, quadro.rows, areaRosto);
-        }
+        gerenciadorComidas.atualizar(quadro.cols, quadro.rows, areaRosto);
     }
 
     // Escreve um texto branco com sombra preta

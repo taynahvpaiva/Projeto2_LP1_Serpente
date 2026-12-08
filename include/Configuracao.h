@@ -4,11 +4,20 @@
 
 using namespace std;
 
+// Valores fixos do jogo, reunidos em um lugar so
 struct Configuracao {
-    int larguraComida = 80;
-    int alturaComida = 80;
-    int duracaoPartidaSegundos = 60;
-    string caminhoModeloFace = "dados/haarcascade_frontalface_default.xml";
-    string arquivoRecorde = "dados/recorde.txt";
-    string arquivoSomComer = "assets/audio/comer.wav";
+    int larguraComida;
+    int alturaComida;
+    int duracaoPartidaSegundos;
+    string caminhoModeloFace;
+    string arquivoRecorde;
+    string arquivoSomComer;
+
+    Configuracao()
+        : larguraComida(80),
+          alturaComida(80),
+          duracaoPartidaSegundos(60),
+          caminhoModeloFace("dados/haarcascade_frontalface_default.xml"),
+          arquivoRecorde("dados/recorde.txt"),
+          arquivoSomComer("assets/audio/comer.wav") {}
 };

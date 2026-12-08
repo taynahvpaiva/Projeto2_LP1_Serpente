@@ -1,7 +1,6 @@
 #pragma once
 
 #include <opencv2/opencv.hpp>
-#include <cmath>
 
 using namespace std;
 using namespace cv;
@@ -30,12 +29,17 @@ public:
         return contando;
     }
 
-    // Tempo que falta, arredondado para cima; antes de iniciar, e a duracao total
+    // Tempo que falta; antes de iniciar, e a duracao total
     int segundosRestantes() const {
         if (!contando) {
             return duracao;
         }
-        return max(0, static_cast<int>(ceil(duracao - segundosPassados())));
+        // Desconta apenas os segundos completos
+        int restante = duracao - (int)segundosPassados();
+        if (restante < 0) {
+            restante = 0;
+        }
+        return restante;
     }
 
     bool acabou() const {
