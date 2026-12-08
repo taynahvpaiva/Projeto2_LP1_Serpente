@@ -51,7 +51,7 @@ private:
 
     // Executa uma partida e volta para o menu quando ela termina
     void iniciarJogo() const {
-        cout << "\nIniciando partida. Na janela do jogo, aperte ESC para voltar ao menu." << endl;
+        cout << "\nIniciando partida. Na janela do jogo, aperte ESC para sair antes do fim." << endl;
 
         // Um Jogo novo a cada partida: placar, comidas e deteccao comecam zerados
         Jogo jogo(indiceCamera);
@@ -59,7 +59,7 @@ private:
 
         // Da ao OpenCV a chance de fechar a janela antes de o menu esperar a entrada
         cv::waitKey(1);
-        cout << "Partida encerrada." << endl;
+        cout << "Partida encerrada. Pontos: " << jogo.getPontuacao() << endl;
     }
 
     // O valor salvo sera exibido aqui quando existir o GerenciadorRecorde (#11)

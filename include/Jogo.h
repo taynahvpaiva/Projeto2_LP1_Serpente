@@ -7,6 +7,7 @@
 #include "DetectorFace.h"
 #include "GerenciadorComidas.h"
 #include "Placar.h"
+#include "Cronometro.h"
 
 using namespace std;
 
@@ -17,6 +18,7 @@ private:
     DetectorFace detector;
     GerenciadorComidas gerenciadorComidas;
     Placar placar;
+    Cronometro cronometro;
     bool executando;
 
     void processarEntrada() {
@@ -42,6 +44,17 @@ private:
     void atualizar(const cv::Mat& quadro) {
         detector.detectar(quadro);
 
+        // O tempo comeca quando o rosto aparece pela primeira vez
+        if (detector.temRosto() && !cronometro.iniciado()) {
+            cronometro.iniciar();
+        }
+
+        // Tempo esgotado: encerra a partida sem contar mais pontos
+        if (cronometro.acabou()) {
+            executando = false;
+            return;
+        }
+
         cv::Rect areaRosto = detector.temRosto() ? detector.getRosto() : cv::Rect();
 
         if (detector.temRosto() && gerenciadorComidas.verificarColisao(areaRosto)) {
@@ -51,6 +64,24 @@ private:
         gerenciadorComidas.atualizar(quadro.cols, quadro.rows, areaRosto);
     }
 
+    // Escreve um texto branco com sombra preta
+    void escrever(cv::Mat& quadro, const string& texto, cv::Point posicao) const {
+        cv::putText(quadro, texto, posicao + cv::Point(2, 2),
+                    cv::FONT_HERSHEY_SIMPLEX, 1.0, cv::Scalar(0, 0, 0), 3);
+        cv::putText(quadro, texto, posicao,
+                    cv::FONT_HERSHEY_SIMPLEX, 1.0, cv::Scalar(255, 255, 255), 2);
+    }
+
+    // Mostra o resultado sobre o video por 3 segundos
+    void mostrarResultado(cv::Mat& quadro) const {
+        cv::Point centro(quadro.cols / 2 - 130, quadro.rows / 2);
+        escrever(quadro, "Fim de jogo!", centro);
+        escrever(quadro, "Voce fez " + to_string(placar.getPontuacao()) + " pontos",
+                 centro + cv::Point(0, 45));
+        cv::imshow("Jogo da Serpente", quadro);
+        cv::waitKey(3000);
+    }
+
     void renderizar(cv::Mat& quadro) {
         if (detector.temRosto()) {
             cv::rectangle(quadro, detector.getRosto(), cv::Scalar(0, 255, 0), 2);
@@ -58,6 +89,8 @@ private:
 
         gerenciadorComidas.desenhar(quadro);
         placar.desenhar(quadro);
+        escrever(quadro, "Tempo: " + to_string(cronometro.segundosRestantes()),
+                 cv::Point(quadro.cols - 190, 45));
 
         cv::imshow("Jogo da Serpente", quadro);
     }
@@ -68,7 +101,12 @@ public:
           detector(0.5),
           gerenciadorComidas(config.larguraComida, config.alturaComida),
           placar(1),
+          cronometro(config.duracaoPartidaSegundos),
           executando(false) {}
+
+    int getPontuacao() const {
+        return placar.getPontuacao();
+    }
 
     bool inicializar() {
         if (!camera.abrir()) {
@@ -102,6 +140,10 @@ public:
             atualizar(quadro);
             renderizar(quadro);
             processarEntrada();
+        }
+
+        if (cronometro.acabou()) {
+            mostrarResultado(quadro);
         }
 
         encerrar();
