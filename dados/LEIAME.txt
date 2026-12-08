@@ -1,0 +1,3 @@
+O jogo grava o recorde nesta pasta, no arquivo recorde.txt.
+O arquivo e criado automaticamente. Para zerar o recorde, apague-o.
+Nao apague a pasta: sem ela o recorde nao e salvo.

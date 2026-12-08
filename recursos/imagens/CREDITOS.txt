@@ -1,0 +1,22 @@
+Fotos do Wikimedia Commons, recortadas e redimensionadas para 80x80.
+
+maca.png
+  "Apple in lightbox.png", de Slewrate e Σ (CC BY-SA 2.0). Sombra removida.
+  https://commons.wikimedia.org/wiki/File:Apple_in_lightbox.png
+  https://creativecommons.org/licenses/by-sa/2.0/
+
+banana.png
+  "Banana.png", de Mschel (dominio publico)
+  https://commons.wikimedia.org/wiki/File:Banana.png
+
+morango.png
+  "Strawberry (transparent background).png", de Paolo Neo (CC0)
+  https://commons.wikimedia.org/wiki/File:Strawberry_(transparent_background).png
+
+hamburguer.png
+  "Cheeseburger.png", foto de Renee Comet (dominio publico)
+  https://commons.wikimedia.org/wiki/File:Cheeseburger.png
+
+pizza.png
+  "Pizza Quattro Stagioni transparent.png", de Florian838 (CC0)
+  https://commons.wikimedia.org/wiki/File:Pizza_Quattro_Stagioni_transparent.png

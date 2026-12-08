@@ -4,3 +4,4 @@ jogo.exe
 *.out
 .DS_Store
 .vscode/
+dados/recorde.txt

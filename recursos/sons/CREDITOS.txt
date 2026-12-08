@@ -1,0 +1,5 @@
+comer.wav
+  "7 Eating Crunches" (arquivo crunch.4), de StarNinjas
+  Licenca CC0 (dominio publico): https://creativecommons.org/publicdomain/zero/1.0/
+  https://opengameart.org/content/7-eating-crunches
+  Convertido de OGG para WAV mono, com o silencio inicial cortado e o volume reduzido.
