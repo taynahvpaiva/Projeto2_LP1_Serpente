@@ -31,7 +31,7 @@ private:
 
     // Mostra as opcoes no terminal
     void exibir() const {
-        cout << "\n=== JOGO DA SERPENTE ===" << endl;
+        cout << "\nJogo Da Serpente:" << endl;
         cout << "1 - Jogar" << endl;
         cout << "2 - Ver recorde" << endl;
         cout << "3 - Sair" << endl;
