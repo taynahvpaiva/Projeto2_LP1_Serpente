@@ -10,10 +10,20 @@ class GerenciadorRecorde {
 private:
     string caminhoArquivo;
     int recorde;
+    int recordeAnterior;  // recorde que existia quando a partida comecou
+    bool novoRecorde;
 
 public:
-    GerenciadorRecorde(const string& caminho) : caminhoArquivo(caminho), recorde(0) {
+    GerenciadorRecorde(const string& caminho)
+        : caminhoArquivo(caminho), recorde(0), recordeAnterior(0), novoRecorde(false) {
         carregar();
+        resetarAviso();
+    }
+
+    // Inicio de partida: guarda o recorde a ser batido e apaga o aviso
+    void resetarAviso() {
+        recordeAnterior = recorde;
+        novoRecorde = false;
     }
 
     // Le o recorde salvo; sem arquivo ou com conteudo invalido, comeca em zero
@@ -40,6 +50,9 @@ public:
 
     // Se a pontuacao superar o recorde, atualiza e salva na hora
     void verificar(int pontos) {
+        if (pontos > recordeAnterior) {
+            novoRecorde = true;
+        }
         if (pontos > recorde) {
             recorde = pontos;
             salvar();
@@ -48,5 +61,9 @@ public:
 
     int getRecorde() const {
         return recorde;
+    }
+
+    bool isNovoRecorde() const {
+        return novoRecorde;
     }
 };

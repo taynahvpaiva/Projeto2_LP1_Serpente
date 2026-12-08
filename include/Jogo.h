@@ -86,15 +86,27 @@ private:
         cv::waitKey(3000);
     }
 
+    // Cada elemento usa o seu proprio desenhar (polimorfismo)
+    void desenharElementos(cv::Mat& quadro) {
+        vector<ElementoTela*> elementos;
+        if (gerenciadorComidas.temComidaAtiva()) {
+            elementos.push_back(gerenciadorComidas.getElementoComida());
+        }
+        elementos.push_back(&placar);
+
+        for (ElementoTela* elemento : elementos) {
+            elemento->desenhar(quadro);
+        }
+    }
+
     void renderizar(cv::Mat& quadro) {
         if (detector.temRosto()) {
             cv::rectangle(quadro, detector.getRosto(), cv::Scalar(0, 255, 0), 2);
         }
 
-        gerenciadorComidas.desenhar(quadro);
-        placar.desenhar(quadro);
-        escrever(quadro, "Tempo: " + to_string(cronometro.segundosRestantes()),
-                 cv::Point(quadro.cols - 190, 45));
+        placar.atualizar(recorde.getRecorde(), cronometro.segundosRestantes(),
+                         recorde.isNovoRecorde());
+        desenharElementos(quadro);
 
         cv::imshow("Jogo da Serpente", quadro);
     }
@@ -107,7 +119,10 @@ public:
           placar(1),
           cronometro(config.duracaoPartidaSegundos),
           recorde(gerenciadorRecorde),
-          executando(false) {}
+          executando(false) {
+        // Cada Jogo e uma partida: comeca sem o aviso de novo recorde
+        recorde.resetarAviso();
+    }
 
     int getPontuacao() const {
         return placar.getPontuacao();

@@ -166,6 +166,11 @@ public:
         comidaAtiva = false;
     }
 
+    // Comida atual vista como elemento da tela, para o desenho polimorfico
+    ElementoTela* getElementoComida() {
+        return &comidaAtual;
+    }
+
     bool temComidaAtiva() const {
         return comidaAtiva;
     }
