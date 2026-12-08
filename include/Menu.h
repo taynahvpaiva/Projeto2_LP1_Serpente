@@ -11,6 +11,8 @@ class Menu {
 private:
     int indiceCamera;
     bool ativo;
+    Configuracao config;
+    GerenciadorRecorde recorde;
 
     // Mostra as opcoes no terminal
     void exibir() const {
@@ -50,11 +52,11 @@ private:
     }
 
     // Executa uma partida e volta para o menu quando ela termina
-    void iniciarJogo() const {
+    void iniciarJogo() {
         cout << "\nIniciando partida. Na janela do jogo, aperte ESC para sair antes do fim." << endl;
 
         // Um Jogo novo a cada partida: placar, comidas e deteccao comecam zerados
-        Jogo jogo(indiceCamera);
+        Jogo jogo(recorde, indiceCamera);
         jogo.executar();
 
         // Da ao OpenCV a chance de fechar a janela antes de o menu esperar a entrada
@@ -62,9 +64,9 @@ private:
         cout << "Partida encerrada. Pontos: " << jogo.getPontuacao() << endl;
     }
 
-    // O valor salvo sera exibido aqui quando existir o GerenciadorRecorde (#11)
+    // Mostra a maior pontuacao salva
     void mostrarRecorde() const {
-        cout << "\nRecorde: ainda nao e salvo nesta versao." << endl;
+        cout << "\nRecorde: " << recorde.getRecorde() << " pontos" << endl;
     }
 
     void sair() {
@@ -90,7 +92,8 @@ private:
     }
 
 public:
-    Menu(int indice = 0) : indiceCamera(indice), ativo(false) {}
+    Menu(int indice = 0)
+        : indiceCamera(indice), ativo(false), recorde(config.arquivoRecorde) {}
 
     // Repete o menu ate o usuario escolher Sair
     void executar() {
