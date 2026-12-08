@@ -1,7 +1,10 @@
 #pragma once
 
 #include <opencv2/opencv.hpp>
+// No OpenCV 5 o CascadeClassifier fica no xobjdetect; no 4, o opencv.hpp ja traz
+#if CV_VERSION_MAJOR >= 5
 #include <opencv2/xobjdetect.hpp>
+#endif
 #include <vector>
 #include <list>
 #include <string>
