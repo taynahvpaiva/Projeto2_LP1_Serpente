@@ -3,13 +3,13 @@
 #include <opencv2/opencv.hpp>
 #include <iostream>
 #include "Configuracao.h"
-#include "Camera.h"
-#include "DetectorFace.h"
-#include "GerenciadorComidas.h"
-#include "Placar.h"
+#include "../camera/Camera.h"
+#include "../camera/DetectorFace.h"
+#include "../comida/GerenciadorComidas.h"
+#include "../pontuacao/Placar.h"
 #include "Cronometro.h"
-#include "GerenciadorRecorde.h"
-#include "Som.h"
+#include "../pontuacao/GerenciadorRecorde.h"
+#include "../som/Som.h"
 
 using namespace std;
 using namespace cv;
@@ -48,11 +48,11 @@ private:
 
     // Registra as fotos que substituem os circulos provisorios
     void carregarComidas() {
-        gerenciadorComidas.adicionarComida("imagens/maca.png");
-        gerenciadorComidas.adicionarComida("imagens/banana.png");
-        gerenciadorComidas.adicionarComida("imagens/morango.png");
-        gerenciadorComidas.adicionarComida("imagens/hamburguer.png");
-        gerenciadorComidas.adicionarComida("imagens/pizza.png");
+        gerenciadorComidas.adicionarComida("recursos/imagens/maca.png");
+        gerenciadorComidas.adicionarComida("recursos/imagens/banana.png");
+        gerenciadorComidas.adicionarComida("recursos/imagens/morango.png");
+        gerenciadorComidas.adicionarComida("recursos/imagens/hamburguer.png");
+        gerenciadorComidas.adicionarComida("recursos/imagens/pizza.png");
     }
 
     void somarPonto() {

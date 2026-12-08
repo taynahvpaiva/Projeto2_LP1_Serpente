@@ -7,10 +7,10 @@
 // Escolhe, na compilacao, a classe de som do sistema.
 // Vem antes do Jogo.h: o windows.h conflita com "using namespace cv"
 #ifdef _WIN32
-#include "SomWindows.h"
+#include "../som/SomWindows.h"
 typedef SomWindows SomSistema;
 #elif defined(__APPLE__)
-#include "SomMac.h"
+#include "../som/SomMac.h"
 typedef SomMac SomSistema;
 #else
 #error "Som implementado apenas para Windows e macOS"

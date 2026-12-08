@@ -17,7 +17,7 @@ struct Configuracao {
         : larguraComida(80),
           alturaComida(80),
           duracaoPartidaSegundos(60),
-          caminhoModeloFace("dados/haarcascade_frontalface_default.xml"),
+          caminhoModeloFace("recursos/modelos/haarcascade_frontalface_default.xml"),
           arquivoRecorde("dados/recorde.txt"),
-          arquivoSomComer("assets/audio/comer.wav") {}
+          arquivoSomComer("recursos/sons/comer.wav") {}
 };

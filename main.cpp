@@ -1,7 +1,7 @@
 #include <fstream>
 #include <string>
 #include <unistd.h>  // chdir: muda a pasta de trabalho
-#include "include/Menu.h"
+#include "codigo/jogo/Menu.h"
 
 // Os arquivos do jogo sao procurados a partir da pasta do programa,
 // mesmo que ele seja chamado de outro lugar

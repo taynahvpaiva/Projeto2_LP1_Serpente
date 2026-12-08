@@ -2,7 +2,7 @@
 
 #include <opencv2/opencv.hpp>
 #include <string>
-#include "ElementoTela.h"
+#include "../jogo/ElementoTela.h"
 
 using namespace std;
 using namespace cv;
