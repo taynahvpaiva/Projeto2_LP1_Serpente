@@ -3,9 +3,9 @@
 #include <opencv2/opencv.hpp>
 #include <iostream>
 #include <string>
-#include "Jogo.h"
 
-// Escolhe, na compilacao, a classe de som do sistema
+// Escolhe, na compilacao, a classe de som do sistema.
+// Vem antes do Jogo.h: o windows.h conflita com "using namespace cv"
 #ifdef _WIN32
 #include "SomWindows.h"
 typedef SomWindows SomSistema;
@@ -16,7 +16,10 @@ typedef SomMac SomSistema;
 #error "Som implementado apenas para Windows e macOS"
 #endif
 
+#include "Jogo.h"
+
 using namespace std;
+using namespace cv;
 
 class Menu {
 private:
@@ -72,7 +75,7 @@ private:
         jogo.executar();
 
         // Da ao OpenCV a chance de fechar a janela antes de o menu esperar a entrada
-        cv::waitKey(1);
+        waitKey(1);
         cout << "Partida encerrada. Pontos: " << jogo.getPontuacao() << endl;
     }
 

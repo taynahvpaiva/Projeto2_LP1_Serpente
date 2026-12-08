@@ -4,10 +4,11 @@
 #include <iostream>
 
 using namespace std;
+using namespace cv;
 
 class Camera {
 private:
-    cv::VideoCapture captura;
+    VideoCapture captura;
     int indiceCamera;
 
 public:
@@ -26,7 +27,7 @@ public:
         return true;
     }
 
-    bool capturarQuadro(cv::Mat& quadro) {
+    bool capturarQuadro(Mat& quadro) {
         if (!captura.isOpened()) {
             return false;
         }
@@ -34,9 +35,9 @@ public:
         return !quadro.empty();
     }
 
-    void espelhar(cv::Mat& quadro) {
+    void espelhar(Mat& quadro) {
         if (!quadro.empty()) {
-            cv::flip(quadro, quadro, 1);
+            flip(quadro, quadro, 1);
         }
     }
 

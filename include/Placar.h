@@ -5,6 +5,7 @@
 #include "ElementoTela.h"
 
 using namespace std;
+using namespace cv;
 
 class Placar : public ElementoTela {
 private:
@@ -17,25 +18,25 @@ private:
     // Largura em pixels que o texto vai ocupar, para alinhar na tela
     int larguraTexto(const string& texto) const {
         int base = 0;
-        return cv::getTextSize(texto, cv::FONT_HERSHEY_SIMPLEX, 0.7, 2, &base).width;
+        return getTextSize(texto, FONT_HERSHEY_SIMPLEX, 0.7, 2, &base).width;
     }
 
     // Texto com contorno preto, legivel sobre qualquer fundo do video
-    void escrever(cv::Mat& quadro, const string& texto, int x, int y, cv::Scalar cor) const {
+    void escrever(Mat& quadro, const string& texto, int x, int y, Scalar cor) const {
         // O contorno e o texto preto repetido, deslocado em volta da posicao
         for (int dx = -2; dx <= 2; dx += 2) {
             for (int dy = -2; dy <= 2; dy += 2) {
-                cv::putText(quadro, texto, cv::Point(x + dx, y + dy), cv::FONT_HERSHEY_SIMPLEX,
-                            0.7, cv::Scalar(0, 0, 0), 2);
+                putText(quadro, texto, Point(x + dx, y + dy), FONT_HERSHEY_SIMPLEX,
+                        0.7, Scalar(0, 0, 0), 2);
             }
         }
-        cv::putText(quadro, texto, cv::Point(x, y), cv::FONT_HERSHEY_SIMPLEX,
-                    0.7, cor, 2);
+        putText(quadro, texto, Point(x, y), FONT_HERSHEY_SIMPLEX,
+                0.7, cor, 2);
     }
 
     // Linha do topo: pontos a esquerda, recorde no meio e tempo a direita
-    void desenharInformacoes(cv::Mat& quadro) const {
-        cv::Scalar branco(255, 255, 255);
+    void desenharInformacoes(Mat& quadro) const {
+        Scalar branco(255, 255, 255);
         string pontos = "Pontuacao: " + to_string(pontuacao);
         string maior = "Recorde: " + to_string(recorde);
         string tempo = "Tempo: " + to_string(segundosRestantes);
@@ -46,10 +47,10 @@ private:
     }
 
     // Segunda linha, ainda acima da regiao onde as comidas nascem
-    void desenharAviso(cv::Mat& quadro) const {
+    void desenharAviso(Mat& quadro) const {
         string aviso = "NOVO RECORDE";
         escrever(quadro, aviso, (quadro.cols - larguraTexto(aviso)) / 2, area.y + 28,
-                 cv::Scalar(0, 255, 255));
+                 Scalar(0, 255, 255));
     }
 
 public:
@@ -83,7 +84,7 @@ public:
         novoRecorde = bateuRecorde;
     }
 
-    void desenhar(cv::Mat& quadro) override {
+    void desenhar(Mat& quadro) override {
         desenharInformacoes(quadro);
         if (novoRecorde) {
             desenharAviso(quadro);

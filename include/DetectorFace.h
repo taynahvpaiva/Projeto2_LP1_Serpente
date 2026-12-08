@@ -9,35 +9,36 @@
 #include <algorithm>
 
 using namespace std;
+using namespace cv;
 
 class DetectorFace {
 private:
-    cv::CascadeClassifier classificador;
-    list<cv::Rect> historicoRostos;
-    cv::Rect rostoAtual;
+    CascadeClassifier classificador;
+    list<Rect> historicoRostos;
+    Rect rostoAtual;
     bool rostoDetectado;
     int quadrosSemRosto;
     int contadorQuadros;
     double fatorReducao;
     size_t tamanhoHistorico;
 
-    cv::Mat prepararImagem(const cv::Mat& quadro) {
-        cv::Mat cinza, reduzida;
-        cv::cvtColor(quadro, cinza, cv::COLOR_BGR2GRAY);
-        cv::resize(cinza, reduzida, cv::Size(), fatorReducao, fatorReducao, cv::INTER_LINEAR);
-        cv::equalizeHist(reduzida, reduzida);
+    Mat prepararImagem(const Mat& quadro) {
+        Mat cinza, reduzida;
+        cvtColor(quadro, cinza, COLOR_BGR2GRAY);
+        resize(cinza, reduzida, Size(), fatorReducao, fatorReducao, INTER_LINEAR);
+        equalizeHist(reduzida, reduzida);
         return reduzida;
     }
 
-    cv::Rect escolherMaiorRosto(const vector<cv::Rect>& rostos, int offsetX = 0, int offsetY = 0) {
-        cv::Rect maior(0, 0, 0, 0);
+    Rect escolherMaiorRosto(const vector<Rect>& rostos, int offsetX = 0, int offsetY = 0) {
+        Rect maior(0, 0, 0, 0);
         for (const auto& r : rostos) {
             if (r.area() > maior.area()) {
                 maior = r;
             }
         }
         double escalaInversa = 1.0 / fatorReducao;
-        return cv::Rect(
+        return Rect(
             static_cast<int>(maior.x * escalaInversa) + offsetX,
             static_cast<int>(maior.y * escalaInversa) + offsetY,
             static_cast<int>(maior.width * escalaInversa),
@@ -45,7 +46,7 @@ private:
         );
     }
 
-    cv::Rect calcularMediaHistorico() const {
+    Rect calcularMediaHistorico() const {
         if (historicoRostos.empty()) {
             return rostoAtual;
         }
@@ -63,7 +64,7 @@ private:
         }
 
         int n = static_cast<int>(historicoRostos.size());
-        return cv::Rect(
+        return Rect(
             static_cast<int>(somaX / n),
             static_cast<int>(somaY / n),
             static_cast<int>(somaW / n),
@@ -71,7 +72,7 @@ private:
         );
     }
 
-    cv::Rect calcularJanelaBusca(const cv::Size& tamanhoTela) const {
+    Rect calcularJanelaBusca(const Size& tamanhoTela) const {
         int margemX = rostoAtual.width / 2;
         int margemY = rostoAtual.height / 2;
 
@@ -80,7 +81,7 @@ private:
         int x2 = min(tamanhoTela.width, rostoAtual.x + rostoAtual.width + margemX);
         int y2 = min(tamanhoTela.height, rostoAtual.y + rostoAtual.height + margemY);
 
-        return cv::Rect(x1, y1, x2 - x1, y2 - y1);
+        return Rect(x1, y1, x2 - x1, y2 - y1);
     }
 
 public:
@@ -99,7 +100,7 @@ public:
         return true;
     }
 
-    void detectar(const cv::Mat& quadro) {
+    void detectar(const Mat& quadro) {
         if (quadro.empty()) {
             rostoDetectado = false;
             historicoRostos.clear();
@@ -107,32 +108,32 @@ public:
         }
 
         contadorQuadros++;
-        vector<cv::Rect> rostos;
+        vector<Rect> rostos;
         int offsetX = 0;
         int offsetY = 0;
 
         bool usarJanelaLocal = rostoDetectado && (contadorQuadros % 15 != 0);
 
         if (usarJanelaLocal) {
-            cv::Rect roi = calcularJanelaBusca(quadro.size());
+            Rect roi = calcularJanelaBusca(quadro.size());
             if (roi.width > 60 && roi.height > 60) {
-                cv::Mat recorte = quadro(roi);
-                cv::Mat processada = prepararImagem(recorte);
-                classificador.detectMultiScale(processada, rostos, 1.1, 4, 0, cv::Size(30, 30));
+                Mat recorte = quadro(roi);
+                Mat processada = prepararImagem(recorte);
+                classificador.detectMultiScale(processada, rostos, 1.1, 4, 0, Size(30, 30));
                 offsetX = roi.x;
                 offsetY = roi.y;
             }
         }
 
         if (rostos.empty()) {
-            cv::Mat processada = prepararImagem(quadro);
-            classificador.detectMultiScale(processada, rostos, 1.1, 4, 0, cv::Size(30, 30));
+            Mat processada = prepararImagem(quadro);
+            classificador.detectMultiScale(processada, rostos, 1.1, 4, 0, Size(30, 30));
             offsetX = 0;
             offsetY = 0;
         }
 
         if (!rostos.empty()) {
-            cv::Rect detectado = escolherMaiorRosto(rostos, offsetX, offsetY);
+            Rect detectado = escolherMaiorRosto(rostos, offsetX, offsetY);
             historicoRostos.push_back(detectado);
             if (historicoRostos.size() > tamanhoHistorico) {
                 historicoRostos.pop_front();
@@ -153,7 +154,7 @@ public:
         return rostoDetectado;
     }
 
-    cv::Rect getRosto() const {
+    Rect getRosto() const {
         return rostoAtual;
     }
 };

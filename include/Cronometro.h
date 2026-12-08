@@ -4,6 +4,7 @@
 #include <cmath>
 
 using namespace std;
+using namespace cv;
 
 class Cronometro {
 private:
@@ -13,7 +14,7 @@ private:
 
     // Segundos passados desde o inicio, medidos pelo relogio do OpenCV
     double segundosPassados() const {
-        return (cv::getTickCount() - inicio) / cv::getTickFrequency();
+        return (getTickCount() - inicio) / getTickFrequency();
     }
 
 public:
@@ -21,7 +22,7 @@ public:
 
     // Comeca a contagem regressiva
     void iniciar() {
-        inicio = cv::getTickCount();
+        inicio = getTickCount();
         contando = true;
     }
 

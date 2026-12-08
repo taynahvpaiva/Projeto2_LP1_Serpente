@@ -12,6 +12,7 @@
 #include "Som.h"
 
 using namespace std;
+using namespace cv;
 
 class Jogo {
 private:
@@ -27,7 +28,7 @@ private:
     bool executando;
 
     void processarEntrada() {
-        int tecla = cv::waitKey(1);
+        int tecla = waitKey(1);
         if (tecla == 27) {
             executando = false;
         }
@@ -48,7 +49,7 @@ private:
         somComer.tocar();
     }
 
-    void atualizar(const cv::Mat& quadro) {
+    void atualizar(const Mat& quadro) {
         detector.detectar(quadro);
 
         // O tempo comeca quando o rosto aparece pela primeira vez
@@ -62,7 +63,7 @@ private:
             return;
         }
 
-        cv::Rect areaRosto = detector.temRosto() ? detector.getRosto() : cv::Rect();
+        Rect areaRosto = detector.temRosto() ? detector.getRosto() : Rect();
 
         if (detector.temRosto() && gerenciadorComidas.verificarColisao(areaRosto)) {
             somarPonto();
@@ -72,25 +73,25 @@ private:
     }
 
     // Escreve um texto branco com sombra preta
-    void escrever(cv::Mat& quadro, const string& texto, cv::Point posicao) const {
-        cv::putText(quadro, texto, posicao + cv::Point(2, 2),
-                    cv::FONT_HERSHEY_SIMPLEX, 1.0, cv::Scalar(0, 0, 0), 3);
-        cv::putText(quadro, texto, posicao,
-                    cv::FONT_HERSHEY_SIMPLEX, 1.0, cv::Scalar(255, 255, 255), 2);
+    void escrever(Mat& quadro, const string& texto, Point posicao) const {
+        putText(quadro, texto, posicao + Point(2, 2),
+                FONT_HERSHEY_SIMPLEX, 1.0, Scalar(0, 0, 0), 3);
+        putText(quadro, texto, posicao,
+                FONT_HERSHEY_SIMPLEX, 1.0, Scalar(255, 255, 255), 2);
     }
 
     // Mostra o resultado sobre o video por 3 segundos
-    void mostrarResultado(cv::Mat& quadro) const {
-        cv::Point centro(quadro.cols / 2 - 130, quadro.rows / 2);
+    void mostrarResultado(Mat& quadro) const {
+        Point centro(quadro.cols / 2 - 130, quadro.rows / 2);
         escrever(quadro, "Fim de jogo!", centro);
         escrever(quadro, "Voce fez " + to_string(placar.getPontuacao()) + " pontos",
-                 centro + cv::Point(0, 45));
-        cv::imshow("Jogo da Serpente", quadro);
-        cv::waitKey(3000);
+                 centro + Point(0, 45));
+        imshow("Jogo da Serpente", quadro);
+        waitKey(3000);
     }
 
     // Cada elemento usa o seu proprio desenhar (polimorfismo)
-    void desenharElementos(cv::Mat& quadro) {
+    void desenharElementos(Mat& quadro) {
         vector<ElementoTela*> elementos;
         if (gerenciadorComidas.temComidaAtiva()) {
             elementos.push_back(gerenciadorComidas.getElementoComida());
@@ -102,16 +103,16 @@ private:
         }
     }
 
-    void renderizar(cv::Mat& quadro) {
+    void renderizar(Mat& quadro) {
         if (detector.temRosto()) {
-            cv::rectangle(quadro, detector.getRosto(), cv::Scalar(0, 255, 0), 2);
+            rectangle(quadro, detector.getRosto(), Scalar(0, 255, 0), 2);
         }
 
         placar.atualizar(recorde.getRecorde(), cronometro.segundosRestantes(),
                          recorde.isNovoRecorde());
         desenharElementos(quadro);
 
-        cv::imshow("Jogo da Serpente", quadro);
+        imshow("Jogo da Serpente", quadro);
     }
 
 public:
@@ -152,7 +153,7 @@ public:
         }
 
         executando = true;
-        cv::Mat quadro;
+        Mat quadro;
 
         while (executando) {
             if (!camera.capturarQuadro(quadro)) {
@@ -175,6 +176,6 @@ public:
 
     void encerrar() {
         camera.fechar();
-        cv::destroyAllWindows();
+        destroyAllWindows();
     }
 };

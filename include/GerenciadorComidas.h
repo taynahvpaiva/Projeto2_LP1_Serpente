@@ -6,10 +6,11 @@
 #include "Comida.h"
 
 using namespace std;
+using namespace cv;
 
 template <typename T>
 T sortearDoVetor(const vector<T>& itens) {
-    int indice = cv::theRNG().uniform(0, static_cast<int>(itens.size()));
+    int indice = theRNG().uniform(0, static_cast<int>(itens.size()));
     return itens[indice];
 }
 
@@ -25,12 +26,12 @@ private:
     int margemTopoPlacar;
 
     void inicializarComidasPadrao() {
-        vector<cv::Scalar> cores = {
-            cv::Scalar(0, 0, 255),
-            cv::Scalar(0, 215, 255),
-            cv::Scalar(255, 100, 0),
-            cv::Scalar(200, 0, 200),
-            cv::Scalar(0, 200, 100)
+        vector<Scalar> cores = {
+            Scalar(0, 0, 255),
+            Scalar(0, 215, 255),
+            Scalar(255, 100, 0),
+            Scalar(200, 0, 200),
+            Scalar(0, 200, 100)
         };
         for (const auto& cor : cores) {
             Comida c(larguraComida, alturaComida, cor);
@@ -39,12 +40,12 @@ private:
     }
 
     // Regiao do nariz: 30% do rosto, no meio da largura e a 60% da altura
-    cv::Rect calcularAreaNariz(const cv::Rect& rosto) const {
+    Rect calcularAreaNariz(const Rect& rosto) const {
         int largura = rosto.width * 30 / 100;
         int altura = rosto.height * 30 / 100;
         int x = rosto.x + rosto.width / 2 - largura / 2;
         int y = rosto.y + rosto.height * 60 / 100 - altura / 2;
-        return cv::Rect(x, y, largura, altura);
+        return Rect(x, y, largura, altura);
     }
 
 public:
@@ -69,14 +70,14 @@ public:
         }
     }
 
-    bool estaSobreRosto(const cv::Rect& areaComida, const cv::Rect& areaRosto) const {
+    bool estaSobreRosto(const Rect& areaComida, const Rect& areaRosto) const {
         if (areaRosto.area() <= 0) {
             return false;
         }
         return (areaComida & areaRosto).area() > 0;
     }
 
-    void gerarNovaComida(int larguraTela, int alturaTela, const cv::Rect& areaRosto = cv::Rect()) {
+    void gerarNovaComida(int larguraTela, int alturaTela, const Rect& areaRosto = Rect()) {
         if (comidasDisponiveis.empty()) {
             return;
         }
@@ -100,10 +101,10 @@ public:
         int posY = minY;
 
         for (int tentativa = 0; tentativa < maxTentativas; tentativa++) {
-            posX = cv::theRNG().uniform(minX, maxX);
-            posY = cv::theRNG().uniform(minY, maxY);
+            posX = theRNG().uniform(minX, maxX);
+            posY = theRNG().uniform(minY, maxY);
 
-            cv::Rect candidata(posX, posY, larguraComida, alturaComida);
+            Rect candidata(posX, posY, larguraComida, alturaComida);
             if (!estaSobreRosto(candidata, areaRosto)) {
                 posicaoValida = true;
                 break;
@@ -130,19 +131,19 @@ public:
         comidaAtiva = true;
     }
 
-    void atualizar(int larguraTela, int alturaTela, const cv::Rect& areaRosto = cv::Rect()) {
+    void atualizar(int larguraTela, int alturaTela, const Rect& areaRosto = Rect()) {
         if (!comidaAtiva) {
             gerarNovaComida(larguraTela, alturaTela, areaRosto);
         }
     }
 
-    bool verificarColisao(const cv::Rect& areaRosto) {
+    bool verificarColisao(const Rect& areaRosto) {
         if (!comidaAtiva || areaRosto.area() <= 0) {
             return false;
         }
 
-        cv::Rect areaComida = comidaAtual.getArea();
-        cv::Point centroComida(
+        Rect areaComida = comidaAtual.getArea();
+        Point centroComida(
             areaComida.x + areaComida.width / 2,
             areaComida.y + areaComida.height / 2
         );
@@ -156,7 +157,7 @@ public:
         return false;
     }
 
-    void desenhar(cv::Mat& quadro) {
+    void desenhar(Mat& quadro) {
         if (comidaAtiva) {
             comidaAtual.desenhar(quadro);
         }
@@ -175,7 +176,7 @@ public:
         return comidaAtiva;
     }
 
-    cv::Rect getAreaComida() const {
+    Rect getAreaComida() const {
         return comidaAtual.getArea();
     }
 };
