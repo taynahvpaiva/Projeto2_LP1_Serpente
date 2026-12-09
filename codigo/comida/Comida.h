@@ -13,7 +13,7 @@ private:
     Mat imagem;
     Scalar corProvisoria;
 
-    // Combina um pixel BGRA da comida com o pixel BGR do video
+    //Mistura um pixel BGRA da comida com o pixel BGR do video
     void misturarPixel(const Vec4b& comida, Vec3b& video) const {
         double alfa = comida[3] / 255.0;
         for (int c = 0; c < 3; c++) {
@@ -21,21 +21,21 @@ private:
         }
     }
 
-    // Desenha a imagem pixel a pixel, recortando o que passar das bordas
+    //Desenha a imagem pixel a pixel e corta o que passar da borda
     void desenharImagem(Mat& quadro) const {
-        // Intersecao entre a area da comida e a tela
+        //Parte da comida que realmente cabe na tela
         Rect visivel = area & Rect(0, 0, quadro.cols, quadro.rows);
 
         for (int y = visivel.y; y < visivel.y + visivel.height; y++) {
             for (int x = visivel.x; x < visivel.x + visivel.width; x++) {
-                // Na imagem, a posicao e relativa ao canto da comida
+                //Na imagem a posicao conta a partir do canto da comida
                 misturarPixel(imagem.at<Vec4b>(y - area.y, x - area.x),
                               quadro.at<Vec3b>(y, x));
             }
         }
     }
 
-    // Desenha o circulo usado quando a comida nao tem imagem
+    //Desenha o circulo que vale quando a comida nao tem imagem
     void desenharCirculo(Mat& quadro) const {
         Point centro(area.x + area.width / 2, area.y + area.height / 2);
         int raio = min(area.width, area.height) / 2;
@@ -49,14 +49,14 @@ public:
         area.height = altura;
     }
 
-    // Carrega um PNG mantendo o canal alfa e ajusta ao tamanho da comida
+    //Carrega o PNG sem perder o canal alfa e ajusta pro tamanho da comida
     bool carregarImagem(const string& caminho) {
         imagem = imread(caminho, IMREAD_UNCHANGED);
         if (imagem.empty()) {
             cerr << "Erro: nao foi possivel carregar a imagem em " << caminho << endl;
             return false;
         }
-        // O desenho exige 4 canais (BGRA) de 8 bits
+        //Pro desenho funcionar precisa de 4 canais (BGRA) de 8 bits
         if (imagem.type() != CV_8UC4) {
             cerr << "Erro: a imagem nao tem canal alfa: " << caminho << endl;
             imagem.release();
@@ -78,7 +78,7 @@ public:
         corProvisoria = cor;
     }
 
-    // Desenha a comida sobre o quadro da camera
+    //Desenha a comida em cima do quadro da camera
     void desenhar(Mat& quadro) override {
         if (imagem.empty()) {
             desenharCirculo(quadro);

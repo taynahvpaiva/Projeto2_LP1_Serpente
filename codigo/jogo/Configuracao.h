@@ -4,7 +4,7 @@
 
 using namespace std;
 
-// Valores fixos do jogo, reunidos em um lugar so
+//Valores fixos do jogo, tudo junto num lugar so
 struct Configuracao {
     int larguraComida;
     int alturaComida;

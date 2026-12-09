@@ -1,19 +1,19 @@
 #include <fstream>
 #include <string>
-#include <unistd.h>  // chdir: muda a pasta de trabalho
+#include <unistd.h>  //chdir: troca a pasta de trabalho
 #include "codigo/jogo/Menu.h"
 
-// Os arquivos do jogo sao procurados a partir da pasta do programa,
-// mesmo que ele seja chamado de outro lugar
+//Procura os arquivos do jogo na pasta do programa,
+//mesmo que ele seja aberto de outro lugar
 void usarPastaDoPrograma(const string& caminhoPrograma) {
-    // A pasta e o texto antes da ultima barra
+    //A pasta e tudo que vem antes da ultima barra
     size_t barra = caminhoPrograma.find_last_of("/\\");
     if (barra == string::npos) {
         return;
     }
     string pasta = caminhoPrograma.substr(0, barra);
 
-    // So muda se os arquivos do jogo estiverem la
+    //So troca de pasta se os arquivos do jogo estiverem la
     Configuracao config;
     ifstream modelo(pasta + "/" + config.caminhoModeloFace);
     if (modelo && chdir(pasta.c_str()) != 0) {
