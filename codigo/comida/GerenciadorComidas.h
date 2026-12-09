@@ -24,9 +24,9 @@ private:
     int larguraComida;
     int alturaComida;
     int margemTopoPlacar;
-    bool usandoCirculos;  // ainda so existem os circulos provisorios
+    bool usandoCirculos;  //por enquanto so tem os circulos provisorios
 
-    // Circulos coloridos, usados enquanto nao ha imagens
+    //Circulos coloridos pra usar enquanto nao tem imagem
     void inicializarComidasPadrao() {
         vector<Scalar> cores;
         cores.push_back(Scalar(0, 0, 255));
@@ -40,7 +40,7 @@ private:
         }
     }
 
-    // Regiao do nariz: 30% do rosto, no meio da largura e a 60% da altura
+    //Regiao do nariz: 30% do rosto, no meio da largura e a 60% da altura
     Rect calcularAreaNariz(const Rect& rosto) const {
         int largura = rosto.width * 30 / 100;
         int altura = rosto.height * 30 / 100;
@@ -49,9 +49,9 @@ private:
         return Rect(x, y, largura, altura);
     }
 
-    // Regiao onde o canto da comida pode ser sorteado
+    //Area onde o canto da comida pode cair no sorteio
     Rect calcularLimites(int larguraTela, int alturaTela, const Rect& areaRosto) const {
-        // Sem rosto, estima um com 1/3 da altura da tela
+        //Sem rosto, chuta um com 1/3 da altura da tela
         int larguraRosto = alturaTela / 3;
         int alturaRosto = alturaTela / 3;
         if (areaRosto.area() > 0) {
@@ -59,12 +59,12 @@ private:
             alturaRosto = areaRosto.height;
         }
 
-        // O nariz nao chega nas bordas, pois o rosto inteiro precisa caber no video
+        //O nariz nao chega nas bordas, ja que o rosto todo tem que caber no video
         int margemLado = max(0, larguraRosto * 42 / 100 - larguraComida / 2);
         int margemBaixo = max(0, alturaRosto * 32 / 100 - alturaComida / 2);
         int margemCima = max(margemTopoPlacar, alturaRosto * 52 / 100 - alturaComida / 2);
 
-        // min e max impedem que as margens passem do tamanho da tela
+        //min e max seguram as margens pra nao passarem do tamanho da tela
         int minX = min(margemLado, max(0, (larguraTela - larguraComida) / 2));
         int maxX = max(minX + 1, larguraTela - larguraComida - minX);
         int minY = min(margemCima, max(0, alturaTela - alturaComida));
@@ -73,7 +73,7 @@ private:
         return Rect(minX, minY, maxX - minX, maxY - minY);
     }
 
-    // Sorteia ate achar um lugar fora do rosto; desiste apos 100 tentativas
+    //Sorteia ate achar um lugar fora do rosto; desiste depois de 100 tentativas
     bool sortearPosicao(const Rect& limites, const Rect& areaRosto, Point& posicao) const {
         for (int tentativa = 0; tentativa < 100; tentativa++) {
             posicao.x = theRNG().uniform(limites.x, limites.x + limites.width);
@@ -87,7 +87,7 @@ private:
         return false;
     }
 
-    // Sorteia uma imagem diferente da anterior
+    //Sorteia uma imagem diferente da anterior
     int sortearImagem() const {
         vector<int> candidatos;
         int total = (int)comidasDisponiveis.size();
@@ -114,11 +114,11 @@ public:
 
     void adicionarComida(const string& caminhoImagem) {
         Comida nova(larguraComida, alturaComida);
-        // Imagem ausente: o erro ja foi avisado e o que existe continua valendo
+        //Imagem faltando: o erro ja foi avisado e o resto continua valendo
         if (!nova.carregarImagem(caminhoImagem)) {
             return;
         }
-        // A primeira foto valida substitui os circulos, uma unica vez
+        //A primeira foto valida troca os circulos, so uma vez
         if (usandoCirculos) {
             comidasDisponiveis.clear();
             usandoCirculos = false;
@@ -170,7 +170,7 @@ public:
             areaComida.y + areaComida.height / 2
         );
 
-        // So conta quando o centro da comida chega na regiao do nariz
+        //So conta quando o centro da comida chega na regiao do nariz
         if (calcularAreaNariz(areaRosto).contains(centroComida)) {
             consumirComida();
             return true;
@@ -189,7 +189,7 @@ public:
         comidaAtiva = false;
     }
 
-    // Comida atual vista como elemento da tela, para o desenho polimorfico
+    //Comida atual vista como elemento da tela, pro desenho polimorfico
     ElementoTela* getElementoComida() {
         return &comidaAtual;
     }

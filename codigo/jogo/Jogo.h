@@ -22,15 +22,15 @@ private:
     GerenciadorComidas gerenciadorComidas;
     Placar placar;
     Cronometro cronometro;
-    // Referencia: o recorde pertence ao Menu e continua entre as partidas
+    //Referencia: o recorde e do Menu e continua entre as partidas
     GerenciadorRecorde& recorde;
     Som& somComer;
     bool executando;
 
-    // Verdadeiro se o usuario fechou a janela pelo botao X
+    //Verdadeiro se o usuario fechou a janela no botao X
     bool janelaFechada() const {
-        // No Windows a consulta lanca excecao se a janela ja nao existe;
-        // no macOS ela responde 0
+        //No Windows a consulta lanca excecao se a janela nao existe mais;
+        //no macOS ela responde 0
         try {
             return getWindowProperty("Jogo da Serpente", WND_PROP_VISIBLE) == 0;
         } catch (const Exception&) {
@@ -38,7 +38,7 @@ private:
         }
     }
 
-    // ESC ou o botao X encerram a partida
+    //ESC ou o botao X acabam com a partida
     void processarEntrada() {
         int tecla = waitKey(1);
         if (tecla == 27 || janelaFechada()) {
@@ -46,7 +46,7 @@ private:
         }
     }
 
-    // Registra as fotos que substituem os circulos provisorios
+    //Cadastra as fotos que entram no lugar dos circulos provisorios
     void carregarComidas() {
         gerenciadorComidas.adicionarComida("recursos/imagens/maca.png");
         gerenciadorComidas.adicionarComida("recursos/imagens/banana.png");
@@ -64,18 +64,18 @@ private:
     void atualizar(const Mat& quadro) {
         detector.detectar(quadro);
 
-        // O tempo comeca quando o rosto aparece pela primeira vez
+        //O tempo so comeca quando o rosto aparece pela primeira vez
         if (detector.temRosto() && !cronometro.iniciado()) {
             cronometro.iniciar();
         }
 
-        // Tempo esgotado: encerra a partida sem contar mais pontos
+        //Acabou o tempo: encerra a partida sem contar mais pontos
         if (cronometro.acabou()) {
             executando = false;
             return;
         }
 
-        // Sem rosto nao ha ponto, e a nova comida espera a deteccao
+        //Sem rosto nao tem ponto, e a nova comida espera a deteccao
         if (!detector.temRosto()) {
             return;
         }
@@ -87,7 +87,7 @@ private:
         gerenciadorComidas.atualizar(quadro.cols, quadro.rows, areaRosto);
     }
 
-    // Escreve um texto branco com sombra preta
+    //Escreve um texto branco com sombra preta
     void escrever(Mat& quadro, const string& texto, Point posicao) const {
         putText(quadro, texto, posicao + Point(2, 2),
                 FONT_HERSHEY_SIMPLEX, 1.0, Scalar(0, 0, 0), 3);
@@ -95,7 +95,7 @@ private:
                 FONT_HERSHEY_SIMPLEX, 1.0, Scalar(255, 255, 255), 2);
     }
 
-    // Mostra o resultado sobre o video por 3 segundos
+    //Mostra o resultado em cima do video por 3 segundos
     void mostrarResultado(Mat& quadro) const {
         Point centro(quadro.cols / 2 - 130, quadro.rows / 2);
         escrever(quadro, "Fim de jogo!", centro);
@@ -105,7 +105,7 @@ private:
         waitKey(3000);
     }
 
-    // Cada elemento usa o seu proprio desenhar (polimorfismo)
+    //Cada elemento usa o proprio desenhar (polimorfismo)
     void desenharElementos(Mat& quadro) {
         vector<ElementoTela*> elementos;
         if (gerenciadorComidas.temComidaAtiva()) {
@@ -140,7 +140,7 @@ public:
           recorde(gerenciadorRecorde),
           somComer(som),
           executando(false) {
-        // Cada Jogo e uma partida: comeca sem o aviso de novo recorde
+        //Cada Jogo e uma partida: comeca sem o aviso de novo recorde
         recorde.resetarAviso();
     }
 
@@ -166,6 +166,10 @@ public:
         if (!inicializar()) {
             return;
         }
+
+        //Cria a janela ja em tela cheia; o imshow so troca a imagem dela
+        namedWindow("Jogo da Serpente", WINDOW_NORMAL);
+        setWindowProperty("Jogo da Serpente", WND_PROP_FULLSCREEN, WINDOW_FULLSCREEN);
 
         executando = true;
         Mat quadro;

@@ -4,8 +4,8 @@
 #include <iostream>
 #include <string>
 
-// Escolhe, na compilacao, a classe de som do sistema.
-// Vem antes do Jogo.h: o windows.h conflita com "using namespace cv"
+//Escolhe na hora de compilar a classe de som do sistema.
+//Fica antes do Jogo.h porque o windows.h briga com o "using namespace cv"
 #ifdef _WIN32
 #include "../som/SomWindows.h"
 typedef SomWindows SomSistema;
@@ -29,7 +29,7 @@ private:
     GerenciadorRecorde recorde;
     SomSistema somComer;
 
-    // Mostra as opcoes no terminal
+    //Mostra as opcoes no terminal
     void exibir() const {
         cout << "\nJogo Da Serpente:" << endl;
         cout << "1 - Jogar" << endl;
@@ -38,7 +38,7 @@ private:
         cout << "Digite a opcao e aperte Enter: ";
     }
 
-    // Tira espacos do inicio e do fim do texto digitado
+    //Tira os espacos do comeco e do fim do que foi digitado
     string removerEspacos(const string& texto) const {
         size_t inicio = texto.find_first_not_of(" \t\r");
         if (inicio == string::npos) {
@@ -48,7 +48,7 @@ private:
         return texto.substr(inicio, fim - inicio + 1);
     }
 
-    // Converte o texto em 1, 2 ou 3; qualquer outra coisa vira 0 (invalida)
+    //Converte o texto em 1, 2 ou 3; qualquer outra coisa vira 0 (invalida)
     int converterOpcao(const string& texto) const {
         if (texto == "1") return 1;
         if (texto == "2") return 2;
@@ -56,30 +56,30 @@ private:
         return 0;
     }
 
-    // Le a linha inteira como texto, para que letras nao travem a entrada
+    //Le a linha toda como texto pra letras nao travarem a entrada
     int lerOpcao() const {
         string linha;
         if (!getline(cin, linha)) {
-            // Entrada encerrada: sai para o menu nao repetir para sempre
+            //Entrada acabou: sai pro menu nao ficar repetindo pra sempre
             return 3;
         }
         return converterOpcao(removerEspacos(linha));
     }
 
-    // Executa uma partida e volta para o menu quando ela termina
+    //Roda uma partida e volta pro menu quando ela acaba
     void iniciarJogo() {
         cout << "\nIniciando partida. Na janela do jogo, aperte ESC para sair antes do fim." << endl;
 
-        // Um Jogo novo a cada partida: placar, comidas e deteccao comecam zerados
+        //Um Jogo novo a cada partida: placar, comidas e deteccao comecam do zero
         Jogo jogo(recorde, somComer, indiceCamera);
         jogo.executar();
 
-        // Da ao OpenCV a chance de fechar a janela antes de o menu esperar a entrada
+        //Deixa o OpenCV fechar a janela antes do menu esperar a entrada
         waitKey(1);
         cout << "Partida encerrada. Pontos: " << jogo.getPontuacao() << endl;
     }
 
-    // Mostra a maior pontuacao salva
+    //Mostra a maior pontuacao salva
     void mostrarRecorde() const {
         cout << "\nRecorde: " << recorde.getRecorde() << " pontos" << endl;
     }
@@ -89,7 +89,7 @@ private:
         ativo = false;
     }
 
-    // Chama a acao correspondente a opcao escolhida
+    //Chama a acao da opcao escolhida
     void executarOpcao(int opcao) {
         if (opcao == 1) {
             iniciarJogo();
@@ -106,11 +106,11 @@ public:
     Menu(int indice = 0)
         : indiceCamera(indice), ativo(false), recorde(config.arquivoRecorde),
           somComer(config.arquivoSomComer) {
-        // Semente do sorteio, definida uma vez: muda a cada execucao
+        //Semente do sorteio, definida uma vez: muda a cada execucao
         theRNG().state = getTickCount();
     }
 
-    // Repete o menu ate o usuario escolher Sair
+    //Repete o menu ate o usuario escolher Sair
     void executar() {
         ativo = true;
         while (ativo) {

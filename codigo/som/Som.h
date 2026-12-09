@@ -4,7 +4,7 @@
 
 using namespace std;
 
-// Classe base: o jogo usa o som sem saber em qual sistema esta
+//Classe base: o jogo usa o som sem saber em qual sistema esta
 class Som {
 protected:
     string caminhoArquivo;
@@ -14,6 +14,6 @@ public:
 
     virtual ~Som() {}
 
-    // Toca o arquivo sem parar o video; cada sistema faz do seu jeito
+    //Toca o arquivo sem parar o video; cada sistema faz do seu jeito
     virtual void tocar() = 0;
 };

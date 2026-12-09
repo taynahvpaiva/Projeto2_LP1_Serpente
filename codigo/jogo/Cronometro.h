@@ -11,7 +11,7 @@ private:
     int64 inicio;
     bool contando;
 
-    // Segundos passados desde o inicio, medidos pelo relogio do OpenCV
+    //Segundos que ja passaram desde o comeco, medidos pelo relogio do OpenCV
     double segundosPassados() const {
         return (getTickCount() - inicio) / getTickFrequency();
     }
@@ -19,7 +19,7 @@ private:
 public:
     Cronometro(int segundos = 60) : duracao(segundos), inicio(0), contando(false) {}
 
-    // Comeca a contagem regressiva
+    //Comeca a contagem regressiva
     void iniciar() {
         inicio = getTickCount();
         contando = true;
@@ -29,12 +29,12 @@ public:
         return contando;
     }
 
-    // Tempo que falta; antes de iniciar, e a duracao total
+    //Tempo que falta; antes de comecar e a duracao toda
     int segundosRestantes() const {
         if (!contando) {
             return duracao;
         }
-        // Desconta apenas os segundos completos
+        //Desconta so os segundos completos
         int restante = duracao - (int)segundosPassados();
         if (restante < 0) {
             restante = 0;

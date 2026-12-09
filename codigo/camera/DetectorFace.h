@@ -1,7 +1,7 @@
 #pragma once
 
 #include <opencv2/opencv.hpp>
-// No OpenCV 5 o CascadeClassifier fica no xobjdetect; no 4, o opencv.hpp ja traz
+//No OpenCV 5 o CascadeClassifier fica no xobjdetect; no 4 o opencv.hpp ja traz
 #if CV_VERSION_MAJOR >= 5
 #include <opencv2/xobjdetect.hpp>
 #endif
@@ -87,19 +87,19 @@ private:
         return Rect(x1, y1, x2 - x1, y2 - y1);
     }
 
-    // Roda o classificador em uma imagem: o quadro inteiro ou um recorte
+    //Roda o classificador numa imagem: o quadro todo ou so um pedaco
     vector<Rect> classificar(const Mat& imagem) {
         vector<Rect> rostos;
         classificador.detectMultiScale(prepararImagem(imagem), rostos, 1.1, 4, 0, Size(30, 30));
         return rostos;
     }
 
-    // Procura perto do ultimo rosto e, se nao achar, no quadro inteiro.
-    // canto recebe a posicao da regiao em que a busca foi feita
+    //Procura perto do ultimo rosto e, se nao achar, olha o quadro todo.
+    //canto guarda onde a busca foi feita
     vector<Rect> procurarRostos(const Mat& quadro, Point& canto) {
         vector<Rect> rostos;
 
-        // A cada 15 quadros olha a tela toda, para achar um rosto maior
+        //A cada 15 quadros olha a tela toda pra achar um rosto maior
         if (rostoDetectado && contadorQuadros % 15 != 0) {
             Rect janela = calcularJanelaBusca(quadro.size());
             if (janela.width > 60 && janela.height > 60) {
@@ -115,7 +115,7 @@ private:
         return rostos;
     }
 
-    // Guarda o rosto no historico e usa a media para suavizar o movimento
+    //Guarda o rosto no historico e usa a media pro movimento ficar mais suave
     void registrarRosto(const Rect& rosto) {
         historicoRostos.push_back(rosto);
         if (historicoRostos.size() > tamanhoHistorico) {
@@ -126,7 +126,7 @@ private:
         quadrosSemRosto = 0;
     }
 
-    // Tolera ate 5 quadros sem rosto antes de considerar que ele sumiu
+    //Aguenta ate 5 quadros sem rosto antes de achar que ele sumiu
     void registrarFalha() {
         quadrosSemRosto++;
         if (quadrosSemRosto > 5) {

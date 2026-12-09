@@ -10,7 +10,7 @@ class GerenciadorRecorde {
 private:
     string caminhoArquivo;
     int recorde;
-    int recordeAnterior;  // recorde que existia quando a partida comecou
+    int recordeAnterior;  //recorde que tinha quando a partida comecou
     bool novoRecorde;
 
 public:
@@ -20,13 +20,13 @@ public:
         resetarAviso();
     }
 
-    // Inicio de partida: guarda o recorde a ser batido e apaga o aviso
+    //Comeco da partida: guarda o recorde que tem que ser batido e apaga o aviso
     void resetarAviso() {
         recordeAnterior = recorde;
         novoRecorde = false;
     }
 
-    // Le o recorde salvo; sem arquivo ou com conteudo invalido, comeca em zero
+    //Le o recorde salvo; sem arquivo ou com coisa invalida dentro, comeca em zero
     void carregar() {
         ifstream arquivo(caminhoArquivo);
         int valor = 0;
@@ -37,7 +37,7 @@ public:
         }
     }
 
-    // Grava o recorde no arquivo, substituindo o valor anterior
+    //Grava o recorde no arquivo por cima do valor antigo
     bool salvar() const {
         ofstream arquivo(caminhoArquivo);
         arquivo << recorde << endl;
@@ -48,7 +48,7 @@ public:
         return true;
     }
 
-    // Se a pontuacao superar o recorde, atualiza e salva na hora
+    //Se a pontuacao passar o recorde, atualiza e salva na hora
     void verificar(int pontos) {
         if (pontos > recordeAnterior) {
             novoRecorde = true;
